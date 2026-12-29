@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>لوحة المحرك</title>
+<title>لوحة لوّن كيدز</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
@@ -59,7 +59,7 @@ li.i .g{flex:1;min-width:0}li.i .n{font-weight:700;line-height:1.45;overflow-wra
 .ib{width:44px;height:44px;border-radius:12px;background:var(--bg);display:grid;place-items:center;flex:none;color:var(--mut)}.ib svg{width:19px;height:19px}.ib.on{background:var(--y);color:var(--ink)}
 .lnk{color:var(--blu);font-weight:700;text-decoration:none}.lnk:hover{text-decoration:underline}
 nav{position:fixed;inset-inline:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav .w{display:grid;grid-template-columns:repeat(5,1fr);padding:6px}
+nav .w{display:grid;grid-template-columns:repeat(6,1fr);padding:6px}
 nav button{display:grid;justify-items:center;gap:1px;padding:6px 2px;border-radius:14px;color:var(--mut);font-size:13px;font-weight:700;position:relative;min-height:54px}
 nav svg{width:23px;height:23px}nav [aria-current=page]{color:var(--ink);background:var(--bg)}
 nav em{position:absolute;top:3px;inset-inline-start:calc(50% + 7px);background:var(--red);color:#fff;border-radius:99px;font:700 12px/18px "Baloo Bhaijaan 2",sans-serif;min-width:18px;padding:0 4px;text-align:center}
@@ -77,7 +77,7 @@ ol{padding-inline-start:22px}ol li{margin-top:7px}
 </style>
 </head>
 <body>
-<header><div class="w"><div><h1>لوحة المحرك</h1><small id="when">لوّن كيدز</small></div><button class="rf" id="rf" aria-label="تحديث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.3-6.4L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.3 6.4L3 16M3 21v-5h5"/></svg></button></div></header>
+<header><div class="w"><div><h1>لوحة لوّن كيدز</h1><small id="when">لوّن كيدز</small></div><button class="rf" id="rf" aria-label="تحديث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.3-6.4L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.3 6.4L3 16M3 21v-5h5"/></svg></button></div></header>
 <main class="w" id="m"></main>
 <nav id="nav" hidden><div class="w"></div></nav>
 <div id="toast" class="toast" role="status" hidden></div>
@@ -568,8 +568,8 @@ const clock=d=>new Intl.DateTimeFormat('ar-SA-u-nu-latn',{hour:'numeric',minute:
  clips=n=>n===0?'لا مقاطع':pl(n,'مقطع','مقطعان','مقاطع','مقطعاً'),books=n=>n===0?'لا كتب':pl(n,'كتاب','كتابان','كتب','كتاباً'),usd=n=>'$'+(+n||0).toFixed(2);
 /* ---------- load ---------- */
 async function load(){if(busy)return;busy=true;$('#rf').classList.add('go');NET=null;
-  try{const[set,st,plan,q,runs,sa,sb,wf,az]=await Promise.all([file('engine/settings.json'),file('engine/state.json',{posted:[],errors:[]}),file('social/plan.json'),file('queue.json'),gh('/actions/workflows/engine.yml/runs?per_page=12').then(r=>r.json()),file('engine/sales-laptop.json',null),file('engine/sales-work.json',null),gh('/actions/workflows/engine.yml').then(r=>r.json()),file('engine/amazon.json',{})]);
-    D={set,st,plan,q,runs:runs.workflow_runs||[],sales:[sa,sb].filter(Boolean),wf,az,at:new Date()};D.live=await causes()}
+  try{const[set,st,plan,q,runs,sa,sb,wf,az,shop,ads]=await Promise.all([file('engine/settings.json'),file('engine/state.json',{posted:[],errors:[]}),file('social/plan.json'),file('queue.json'),gh('/actions/workflows/engine.yml/runs?per_page=12').then(r=>r.json()),file('engine/sales-laptop.json',null),file('engine/sales-work.json',null),gh('/actions/workflows/engine.yml').then(r=>r.json()),file('engine/amazon.json',{}),file('engine/shop.json',null),file('engine/ads.json',null)]);
+    D={set,st,plan,q,runs:runs.workflow_runs||[],sales:[sa,sb].filter(Boolean),wf,az,shop,ads,at:new Date()};D.live=await causes()}
   catch(e){NET=e instanceof Bad?e:new Bad('panel','خلل في اللوحة: '+e.message,'حدّث الصفحة.')}
   busy=false;$('#rf').classList.remove('go');draw()}
 async function causes(){const o=[],r=D.runs[0];
@@ -603,13 +603,20 @@ function errBox(){const L=all();if(!L.length)return D.set?`<div class="fine">${i
 const fix=e=>e.act==='enable'?'<button class="b" data-do="enable">شغّل المحرك</button>':e.act==='check'?'<button class="b l" data-do="check">فحص الربط</button>':['190','10','200','other-account','no-page','panel-key','key','perm','http-404'].includes(e.code)?'<button class="b" data-go="link">افتح صفحة الربط</button>':e.link?`<a class="b l" style="text-decoration:none" target="_blank" rel="noreferrer" href="${esc(e.link)}">التفاصيل في جيت هاب</a>`:'';
 const months=()=>{const o={};for(const s of D.sales.slice().sort((a,b)=>new Date(a.updated||0)-new Date(b.updated||0)))for(const[k,v]of Object.entries(s.months||{}))if(!o[k]||new Date(v.at)>=new Date(o[k].at))o[k]=v;return o},
  totals=()=>{const M=months(),B={};let u=0,r=0;for(const m of Object.values(M))for(const[t,b]of Object.entries(m.books||{})){const x=B[t]??={u:0,r:0,e:0,p:0};x.u+=b.u||0;x.e+=b.e||0;x.p+=b.p||0;x.r+=b.r||0;}for(const m of Object.values(M)){const V=Object.values(m.books||{}),t=m.total||{u:V.reduce((a,b)=>a+(b.u||0),0),r:V.reduce((a,b)=>a+(b.r||0),0)};u+=t.u;r+=t.r}return{M,B,u,r}};
+const sar=n=>(+n||0).toLocaleString('en',{maximumFractionDigits:2})+' ريال',int=n=>(+n||0).toLocaleString('en'),
+ shopT=()=>{const o={s:0,n:0,k:0};for(const d of Object.values(D.shop?.days||{})){o.s+=d[0];o.n+=d[1];o.k+=d[2]}const t=D.shop?.test;if(t){o.s-=t.s;o.n-=t.n;o.k-=t.k}return o},
+ orders=n=>n===0?'لا طلبات بعد':pl(n,'طلب واحد','طلبان','طلبات','طلباً'),visit=n=>pl(n,'زائر واحد','زائران','زوار','زائراً').replace(String(n),int(n)),
+ SRC={tiktok:'تيك توك',snapchat:'سناب',ig:'إنستقرام',instagram:'إنستقرام',facebook:'فيسبوك',fb:'فيسبوك',google:'Google',pinterest:'بنترست',youtube:'يوتيوب'};
 /* ---------- pages ---------- */
 const P={
 home(){const I=D.set.instagram,t=ymd(new Date()),n=D.st.posted.filter(x=>x.at.startsWith(t)).length,W=waiting(),s=linked()&&I.on?slots(1)[0]:null,S=totals(),nx=D.q.filter(b=>b.status==='waiting').sort((a,b)=>a.date.localeCompare(b.date))[0],s0=newest(),left=I.per_day?Math.floor(W.length/I.per_day):0;
  return`${linked()?'':`<div class="c"><h2>بقي ربط إنستقرام</h2><p class="sub">المحرك جاهز وينتظر المفتاح. بعدها ينشر وحده.</p><div class="bs"><button class="b" data-go="link">اربط الآن</button></div></div>`}
- <div class="grid"><button class="c" style="text-align:start" data-go="insta"><div class="sub">إنستقرام اليوم</div><div class="big">${n}<span style="font-size:20px;color:var(--mut)"> من ${I.on?I.per_day:0}</span></div><div class="sub">${!I.on?'موقوف منك':s?'القادم '+when(s):linked()?'لا مقاطع جاهزة':'ينتظر الربط'}</div></button>
- <button class="c" style="text-align:start" data-go="amazon"><div class="sub">مبيعات أمازون</div><div class="big">${S.u}</div><div class="sub">${usd(S.r)} ربحك منها</div></button></div>
+ <div class="c"><div class="sub">مجموع ربحك من المتجر وأمازون</div><div class="big">${sar(shopT().n+S.r*3.75)}</div><div class="sub">قبل خصم الإعلانات، وبدون طلبات التجربة</div></div>
+ <div class="grid"><button class="c" style="text-align:start" data-go="shop"><div class="sub">المتجر</div><div class="big">${shopT().k}</div><div class="sub">${shopT().k?orders(shopT().k)+' · '+sar(shopT().n):'لا طلبات بعد'}</div></button>
+ <button class="c" style="text-align:start" data-go="amazon"><div class="sub">أمازون</div><div class="big">${S.u}</div><div class="sub">${S.u?books(S.u)+' · '+usd(S.r):'لا مبيعات بعد'}</div></button></div>
  <div class="c"><h2>نظرة سريعة</h2><ul>
+ ${D.shop?line('زوار المتجر',`<span class="chip inf">${int(D.shop.week?.visitors)}</span>`,'آخر 7 أيام · '+ago(D.shop.updated)):''}
+ ${line('إنستقرام اليوم',`<span class="chip ${n?'ok':'inf'}">${n} من ${I.on?I.per_day:0}</span>`,!I.on?'موقوف منك':s?'القادم '+when(s):linked()?'لا مقاطع جاهزة':'ينتظر الربط')}
  ${line('المحرك',D.wf.state==='active'?'<span class="chip ok"><i class="dot"></i>يعمل</span>':'<span class="chip bad"><i class="dot"></i>موقوف</span>','آخر تشغيل '+ago(D.runs[0]?.created_at))}
  ${line('المقاطع الجاهزة',`<span class="chip ${left<4?'wait':'inf'}">${clips(W.length)}</span>`,left?'تكفي '+pl(left,'يوم','يومين','أيام','يوماً'):'')}
  ${line('كتب أمازون',`<span class="chip inf">${books(D.q.filter(b=>b.status!=='waiting').length+4)} مرفوعة</span>`,nx?'القادم: <bdi>'+esc(nx.title)+'</bdi> · '+day(new Date(nx.date+'T09:00:00+03:00')):'')}
@@ -630,6 +637,12 @@ amazon(){const S=totals(),A=D.set.amazon,s0=newest(),K=Object.keys(S.M).sort().s
  <div class="c"><h2>القادم</h2><p class="sub">${books(W.length)} تنتظر. السهم يقدّم الكتاب، والعلامة × تتخطاه.</p><ul>${W.slice(0,D.moreb?99:8).map(b=>`<li class="i">${pic('b/'+b.slug+'.jpg')}<div class="g"><div class="n" dir="auto">${esc(b.title)}</div><div class="m">${f.includes(id(b))?'في أقرب أحد':day(new Date(b.date+'T09:00:00+03:00'))} · ${b.format==='kindle'?'كيندل':'ورقي'} · $${b.price}</div></div><button class="ib ${f.includes(id(b))?'on':''}" data-first="amazon:${esc(id(b))}" aria-label="تقديم">${ic.up}</button><button class="ib" data-skip="amazon:${esc(id(b))}" aria-label="تخطي">${ic.x}</button></li>`).join('')}</ul>${W.length>8&&!D.moreb?'<div class="bs"><button class="b l" data-do="moreb">اعرض الكل</button></div>':''}</div>
  ${sk.length?`<div class="c"><h2>تخطيتها</h2><ul>${sk.map(b=>`<li class="i">${pic('b/'+b.slug+'.jpg')}<div class="g"><div class="n" dir="auto">${esc(b.title)}</div></div><button class="b l" data-skip="amazon:${esc(id(b))}">أرجعه</button></li>`).join('')}</ul></div>`:''}
  ${G.length?`<div class="c"><h2>رُفعت من الجدول</h2><ul>${G.map(b=>`<li class="i">${pic('b/'+b.slug+'.jpg')}<div class="g"><div class="n" dir="auto">${esc(b.title)}</div></div><span class="chip ${b.status==='live'?'ok':'wait'}">${b.status==='live'?'معروض للبيع':'قيد المراجعة'}</span></li>`).join('')}</ul></div>`:''}`},
+shop(){const X=D.shop;if(!X)return'<div class="c"><h2>المتجر</h2><p class="sub">لم تصل أرقام المتجر بعد.</p></div>';const w=X.week||{},T=shopT(),K=Object.keys(X.days||{}).sort().slice(-14),v=k=>X.days[k][2]-(X.test?.day===k?X.test.k:0),mx=Math.max(1,...K.map(v)),A=D.ads?.list||[];
+ return`<div class="grid"><div class="c"><div class="sub">الطلبات</div><div class="big">${T.k}</div><div class="sub">${T.k?sar(T.s):'لا طلبات بعد'}</div></div><div class="c"><div class="sub">ربحك بعد الرسوم</div><div class="big">${sar(T.n).replace(' ريال','')}</div><div class="sub">ريال</div></div></div>
+ <div class="c"><h2>آخر 7 أيام</h2><p class="sub">${ago(X.updated)}${w.live!=null?' · في المتجر وقتها '+int(w.live):''}</p><ul>${[['زاروا المتجر',w.visitors],['أضافوا إلى السلة',w.carts],['بدأوا الدفع',w.checkout],['اشتروا',Math.max(0,(w.orders||0)-(X.test&&X.test.week?X.test.k:0))]].map(([a,b])=>line(a,`<b>${int(b)}</b>`,'')).join('')}</ul></div>
+ ${T.k?`<div class="c"><h2>الطلبات كل يوم</h2><div class="bar">${K.map(k=>`<div>${v(k)||''}<i style="height:${v(k)/mx*78}%"></i></div>`).join('')}</div><div class="bl">${K.map((k,i)=>`<span>${i%3===1?+k.slice(8):''}</span>`).join('')}</div></div>`:''}
+ ${(X.sources||[]).length?`<div class="c"><h2>من أين جاؤوا</h2><p class="sub">آخر 7 أيام</p><ul>${X.sources.map(([a,n,c])=>line(esc(SRC[a]||a),`<b>${int(n)}</b>`,c?'أضافوا إلى السلة '+int(c):'')).join('')}</ul></div>`:''}
+ ${A.length?`<div class="c"><h2>الإعلانات المدفوعة</h2><p class="sub">آخر قراءة ${ago(D.ads.updated)}</p><ul>${A.map(a=>line(esc(a.name),`<span class="chip ${a.on?'ok':'off'}">${esc(a.state)}</span>`,esc(a.note||''))).join('')}</ul></div>`:''}`},
 errors(){const L=all(),H=(D.st?.errors||[]).filter(e=>e.fixed),r=D.runs?.[0],s=d=>D.sales.find(x=>x.id===d),pc=x=>!x?['off','لم تُركّب الإضافة']:x.error?['bad',x.error.why]:Date.now()-new Date(x.seen||x.updated)>30*36e5?['wait','مغلق منذ '+ago(x.seen||x.updated).replace('قبل ','')]:['ok','متصل · '+ago(x.seen||x.updated)];
  const T=NET&&!D.set?[['الإنترنت عندك',navigator.onLine?['ok','متصل']:['bad','مقطوع']],['جيت هاب',['bad',NET.why]]]:[['الإنترنت عندك',navigator.onLine?['ok','متصل']:['bad','مقطوع']],['جيت هاب',NET?['bad',NET.why]:['major','critical'].includes(D.ghs)?['bad','عطل عندهم']:['ok','يعمل']],['المحرك',D.wf.state==='active'?['ok','آخر تشغيل '+ago(r?.created_at)]:['bad','موقوف']],['الحد المجاني',L.some(e=>e.code==='money')?['bad','تجاوزناه']:['ok','لم نتجاوزه']],['ربط إنستقرام',linked()?['ok',D.st.link.name]:['off',D.st.link?.name?'انتهى':'غير مربوط بعد']],['كروم اللابتوب',pc(s('laptop'))],['كروم جهاز العمل',pc(s('work'))]];
  return`<div class="c"><h2>الفحص</h2><ul>${T.map(([a,[k,v]])=>line(a,`<span class="chip ${k}" style="white-space:normal"><i class="dot"></i>${esc(v)}</span>`,'')).join('')}</ul></div>
@@ -642,7 +655,7 @@ link(){const T=D.plan||[],n=p=>T.filter(x=>x[p].status==='scheduled'),last=p=>n(
  <div class="c"><h2>المنصات الأخرى</h2><p class="sub">هذه المنصات لا تسمح لبرنامج خارجي بالنشر العام، فالمقاطع مجدولة داخلها مسبقاً وتنزل وحدها.</p><ul>${line('تيك توك',`<span class="chip ${n('tiktok').length?'ok':'off'}">${clips(n('tiktok').length)}</span>`,last('tiktok')?'مجدولة حتى '+day(new Date(last('tiktok').replace(' ','T')+':00+03:00')):'')}${line('يوتيوب',`<span class="chip ${n('youtube').length?'ok':'off'}">${clips(n('youtube').length)}</span>`,last('youtube')?'مجدولة حتى '+day(new Date(last('youtube').replace(' ','T')+':00+03:00')):'')}</ul></div>`:''}
  <div class="c"><h2>${KEY?'مفتاح هذه اللوحة':'مرحباً'}</h2><p class="sub">${KEY?'المفتاح يبقى في هذا الجهاز فقط، ويفتح مخزن الكتب وحده.':'الصق مفتاح جيت هاب المحفوظ عندك، واضغط «ادخل». مرة واحدة فقط في هذا الجهاز.'}</p><label for="ghk">مفتاح جيت هاب</label><input class="k" id="ghk" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_..."><div class="bs"><button class="b" data-do="keysave">ادخل</button>${KEY?'<button class="b r" data-do="out">اخرج من هذا الجهاز</button>':''}</div><details style="margin-top:14px"><summary class="sub" style="cursor:pointer">ليس عندي مفتاح</summary><ol><li>افتح <a class="lnk" target="_blank" rel="noreferrer" href="https://github.com/settings/personal-access-tokens/new?name=lawwin-panel-${Date.now().toString(36).slice(-4)}&description=control+panel&target_name=Mizainsa&expires_in=none&contents=write&actions=write&secrets=write">صفحة إنشاء المفتاح</a> في جيت هاب.</li><li>عند Repository access اختر Only select repositories، ثم اضغط Select repositories وضع علامة على <b>lawwin-books</b>.</li><li>اضغط Generate token وانسخ المفتاح والصقه هنا.</li></ol></details></div>`}};
 const line=(a,b,c)=>`<li class="i"><div class="g"><div class="n">${a}</div>${c?`<div class="m">${c}</div>`:''}</div>${b}</li>`,sum=m=>m.total?m.total.u:Object.values(m.books||{}).reduce((a,b)=>a+(b.u||0),0),short=t=>t.split(':')[0];
-const TABS=[['home','الرئيسية','M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],['insta','إنستقرام','M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM17.5 6.5h.01'],['amazon','أمازون','M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2zM4 17a2 2 0 0 1 2-2h13'],['errors','الأخطاء','M12 3l10 18H2zM12 10v5M12 18h.01'],['link','الربط','M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5']];
+const TABS=[['home','الرئيسية','M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],['insta','إنستقرام','M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM17.5 6.5h.01'],['shop','المتجر','M4 9l1.5-5h13L20 9M5 9v11h14V9M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9M10 20v-6h4v6'],['amazon','أمازون','M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2zM4 17a2 2 0 0 1 2-2h13'],['errors','الأخطاء','M12 3l10 18H2zM12 10v5M12 18h.01'],['link','الربط','M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5']];
 function draw(){if(!P[TAB])TAB='home';const y=scrollY,ready=!!D.set;let h='';
   if(!KEY){$('#nav').hidden=true;h=P.link()}else if(!ready&&!NET)h='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';else{$('#nav').hidden=false;h=(TAB==='errors'?'':errBox())+(ready||TAB==='errors'||TAB==='link'?P[TAB]():'')}
   $('#m').innerHTML=h;$('#when').textContent=D.at?'حُدّثت '+clock(D.at):'لوّن كيدز';const n=KEY?all().length:0;
