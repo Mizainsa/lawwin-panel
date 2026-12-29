@@ -568,8 +568,8 @@ const clock=d=>new Intl.DateTimeFormat('ar-SA-u-nu-latn',{hour:'numeric',minute:
  clips=n=>n===0?'لا مقاطع':pl(n,'مقطع','مقطعان','مقاطع','مقطعاً'),books=n=>n===0?'لا كتب':pl(n,'كتاب','كتابان','كتب','كتاباً'),usd=n=>'$'+(+n||0).toFixed(2);
 /* ---------- load ---------- */
 async function load(){if(busy)return;busy=true;$('#rf').classList.add('go');NET=null;
-  try{const[set,st,plan,q,runs,sa,sb,wf]=await Promise.all([file('engine/settings.json'),file('engine/state.json',{posted:[],errors:[]}),file('social/plan.json'),file('queue.json'),gh('/actions/workflows/engine.yml/runs?per_page=12').then(r=>r.json()),file('engine/sales-laptop.json',null),file('engine/sales-work.json',null),gh('/actions/workflows/engine.yml').then(r=>r.json())]);
-    D={set,st,plan,q,runs:runs.workflow_runs||[],sales:[sa,sb].filter(Boolean),wf,at:new Date()};D.live=await causes()}
+  try{const[set,st,plan,q,runs,sa,sb,wf,az]=await Promise.all([file('engine/settings.json'),file('engine/state.json',{posted:[],errors:[]}),file('social/plan.json'),file('queue.json'),gh('/actions/workflows/engine.yml/runs?per_page=12').then(r=>r.json()),file('engine/sales-laptop.json',null),file('engine/sales-work.json',null),gh('/actions/workflows/engine.yml').then(r=>r.json()),file('engine/amazon.json',{})]);
+    D={set,st,plan,q,runs:runs.workflow_runs||[],sales:[sa,sb].filter(Boolean),wf,az,at:new Date()};D.live=await causes()}
   catch(e){NET=e instanceof Bad?e:new Bad('panel','خلل في اللوحة: '+e.message,'حدّث الصفحة.')}
   busy=false;$('#rf').classList.remove('go');draw()}
 async function causes(){const o=[],r=D.runs[0];
@@ -583,7 +583,7 @@ async function causes(){const o=[],r=D.runs[0];
   try{const s=await(await fetch('https://www.githubstatus.com/api/v2/status.json',{cache:'no-store'})).json();D.ghs=s.status.indicator;if(['major','critical'].includes(D.ghs))o.push({code:'gh',why:'جيت هاب عنده عطل كبير الآن.',todo:'لا شيء عليك. يكمل المحرك وحده حين يعود.'})}catch{}
   return o}
 const open_=()=>(D.st.errors||[]).filter(e=>!e.fixed&&e.code!=='no-token'),linked=()=>D.st.link?.ok===true,
- devErr=()=>{const s=newest();if(!s)return[];const o=[];for(const x of D.sales){if(x.error&&x===s)o.push({code:'kdp',at:x.error.at,why:x.error.why,todo:x.error.todo})}
+ devErr=()=>{const s=newest(),o=[];if(D.az?.error)o.push({code:'az',at:D.az.error.at,why:'رفع كتب أمازون: '+D.az.error.why,todo:D.az.error.todo});if(!s)return o;for(const x of D.sales){if(x.error&&x===s)o.push({code:'kdp',at:x.error.at,why:x.error.why,todo:x.error.todo})}
   if(Date.now()-new Date(s.seen||s.updated)>30*36e5)o.push({code:'pc',at:s.seen||s.updated,why:'الجهازان مغلقان أو كروم مغلق، فلم تصل مبيعات أمازون.',todo:'افتح كروم على اللابتوب أو جهاز العمل.'});return o},
  newest=()=>D.sales.slice().sort((a,b)=>new Date(b.seen||b.updated||0)-new Date(a.seen||a.updated||0))[0],
  all=()=>NET?[NET]:!D.set?[]:[...(D.live||[]),...open_(),...devErr()];
